@@ -1,7 +1,7 @@
 name: tunnl
 description: "tunnl: a fast, light OpenVPN client with per-app routing."
 publish_to: 'none'
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.12.2
