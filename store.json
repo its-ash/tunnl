@@ -1,0 +1,11 @@
+{
+  "id": "tunnl",
+  "name": "tunnl",
+  "repo": "its-ash/tunnl",
+  "package": "com.itsash.tunnl",
+  "tagline": "Fast, light OpenVPN client. Import any .ovpn profile and pick which apps use the VPN.",
+  "description": "tunnl connects to any OpenVPN server with the official OpenVPN 3 core, compiled to native code for 64-bit ARM. Import a .ovpn profile from your provider or your own server, or open one from Files, mail or chat. Send all your traffic through the VPN, only the apps you pick, or every app except the ones you pick. Packets go straight from Android's VPN interface to the native engine, so it is fast and uses little battery and memory, and nothing runs in Flutter while the VPN is on. It supports username and password logins, static and dynamic challenges, encrypted private keys, web sign-in, UDP and TCP, IPv6, the local network while connected, Android's Always-on VPN and kill switch, and a Quick Settings tile. Passwords are encrypted with a key from Android's key store. No account, no tracking, no ads.",
+  "category": "Privacy",
+  "icon": "assets/icon/logo-1024.png",
+  "homepage": "https://tunnl.itsash.in/"
+}

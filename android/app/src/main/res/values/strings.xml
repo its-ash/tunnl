@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">tunnl</string>
+    <string name="ch_vpn">VPN status</string>
+    <string name="ch_alert">Connection problems</string>
+    <string name="state_connecting">Connecting…</string>
+    <string name="state_connected">Connected</string>
+    <string name="state_off">Off</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="err_auth">The server did not accept the username or password.</string>
+    <string name="err_no_apps">Split tunneling is set to selected apps only, but no selected app is installed. Pick at least one app.</string>
+    <string name="need_creds">Enter your username and password to connect.</string>
+    <string name="need_challenge">The server asks for a code. Open tunnl to answer it.</string>
+    <string name="need_key">Enter the private key password to connect.</string>
+    <string name="sign_in_title">Sign in to connect</string>
+    <string name="sign_in_text">Your VPN server asks you to sign in. Tap to open the page.</string>
+</resources>
