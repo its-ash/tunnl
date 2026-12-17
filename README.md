@@ -8,8 +8,10 @@ Fast, light OpenVPN client. Import any .ovpn profile and pick which apps use the
 
 - **Any OpenVPN server**: the official OpenVPN 3 core (the engine of OpenVPN Connect) with OpenSSL 3.5,
   compiled to native arm64 code. AES-GCM and ChaCha20-Poly1305 use the CPU's crypto instructions.
-- **Import profiles**: pick a `.ovpn` file, or open / share one from Files, mail or chat. Inline
-  certificates, `tls-auth`, `tls-crypt`, `tls-crypt-v2`, UDP and TCP, IPv4 and IPv6.
+- **Import profiles**: tunnl shows in Android's "Open with" and "Share" lists for `.ovpn`, `.conf`
+  and `.zip` VPN files (Files, mail, chat, browsers). A provider's `.zip` imports every profile in it,
+  with its `ca.crt`, `ta.key`, `client.p12` and other files copied inside. Several files at once work too.
+  Inline certificates, `tls-auth`, `tls-crypt`, `tls-crypt-v2`, UDP and TCP, IPv4 and IPv6.
 - **Split tunneling**: all apps, only the apps you pick, or every app except the ones you pick.
   Android does the routing, so it costs no speed.
 - **Sign-in**: username and password (optionally saved, encrypted with an Android key store key),
@@ -63,6 +65,7 @@ android/app/src/main/
     ├── Engine.kt              # JNI wrapper of one session
     ├── TunnlVpnService.kt     # VpnService: Builder, per-app routing, network changes, notification
     ├── Store.kt               # profiles, settings, key store encrypted secrets
+    ├── ProfileFiles.kt        # .ovpn/.conf/.zip reading, inlines referenced cert/key files
     ├── VpnState.kt            # process-wide status + log ring buffer
     ├── TunnlTile.kt           # Quick Settings tile
     └── MainActivity.kt        # Flutter channels, file import, app list, VPN permission

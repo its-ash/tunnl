@@ -25,7 +25,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   VpnController get vpn => widget.vpn;
-  StreamSubscription<IncomingFile>? _incoming;
+  StreamSubscription<List<IncomingFile>>? _incoming;
   VpnStatus _last = const VpnStatus();
   String _openedUrl = '';
   bool _asking = false;
@@ -107,26 +107,38 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _pick() async {
     try {
       final f = await vpn.platform.pick();
-      if (f != null) await _import(f);
+      if (f.isNotEmpty) await _import(f);
     } on PlatformException catch (e) {
       if (mounted) UiToast.show(context, e.message ?? 'Could not read the file.', status: UiStatus.danger);
     }
   }
 
-  Future<void> _import(IncomingFile f) async {
-    if (!mounted) return;
-    if (f.error.isNotEmpty) {
-      UiToast.show(context, f.error, title: 'Could not open the file', status: UiStatus.danger);
-      return;
-    }
-    try {
-      final p = await vpn.import(f);
-      if (mounted) UiToast.show(context, '${p.name} is ready.', title: 'Profile added', status: UiStatus.success);
-    } on PlatformException catch (e) {
-      if (mounted) {
-        await UiDialog.alert(context,
-            title: 'Not a usable profile', message: e.message ?? 'This file could not be read.', status: UiStatus.danger);
+  /// Imports every profile; one toast for success, one dialog listing the failures.
+  Future<void> _import(List<IncomingFile> files) async {
+    final added = <String>[];
+    final failed = <String>[];
+    for (final f in files) {
+      final label = f.name.isEmpty ? 'File' : f.name;
+      if (f.error.isNotEmpty) {
+        failed.add('$label: ${f.error}');
+        continue;
       }
+      try {
+        added.add((await vpn.import(f)).name);
+      } on PlatformException catch (e) {
+        failed.add('$label: ${e.message ?? 'This file could not be read.'}');
+      }
+    }
+    if (!mounted) return;
+    if (added.isNotEmpty) {
+      UiToast.show(context, added.length == 1 ? '${added.first} is ready.' : '${added.length} profiles are ready.',
+          title: added.length == 1 ? 'Profile added' : 'Profiles added', status: UiStatus.success);
+    }
+    if (failed.isNotEmpty) {
+      await UiDialog.alert(context,
+          title: failed.length == 1 ? 'Not a usable profile' : '${failed.length} files could not be added',
+          message: failed.take(5).join('\n\n') + (failed.length > 5 ? '\n\n…and ${failed.length - 5} more.' : ''),
+          status: UiStatus.danger);
     }
   }
 
@@ -193,8 +205,8 @@ class _HomeScreenState extends State<HomeScreen> {
         child: UiEmptyState(
           icon: Icons.vpn_key_rounded,
           title: 'Add your VPN',
-          message: 'Import an OpenVPN profile (.ovpn) from your VPN provider or your own server. '
-              'You can also open a .ovpn file from Files, mail or chat.',
+          message: 'Import an OpenVPN profile (.ovpn, .conf, or a .zip from your provider). '
+              'You can also open these files with tunnl from Files, mail, chat or your browser.',
           action: UiButton('Import profile', icon: Icons.file_open_rounded, onPressed: _pick),
         ),
       );

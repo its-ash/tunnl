@@ -18,10 +18,10 @@ class VpnController extends ChangeNotifier {
   bool loaded = false;
 
   StreamSubscription<Map<Object?, Object?>>? _sub;
-  final _incoming = StreamController<IncomingFile>.broadcast();
+  final _incoming = StreamController<List<IncomingFile>>.broadcast();
 
   /// Files opened in or shared to tunnl.
-  Stream<IncomingFile> get incoming => _incoming.stream;
+  Stream<List<IncomingFile>> get incoming => _incoming.stream;
 
   VpnProfile? get selected {
     for (final p in profiles) {
@@ -54,7 +54,7 @@ class VpnController extends ChangeNotifier {
 
   Future<void> _checkIncoming() async {
     final f = await platform.takeIncoming();
-    if (f != null) _incoming.add(f);
+    if (f.isNotEmpty) _incoming.add(f);
   }
 
   Future<void> reload() async {

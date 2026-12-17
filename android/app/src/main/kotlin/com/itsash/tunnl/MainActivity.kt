@@ -29,7 +29,7 @@ class MainActivity : FlutterActivity() {
     private var pendingVpn: (() -> Unit)? = null
     private var pendingVpnDenied: (() -> Unit)? = null
     private var pickResult: MethodChannel.Result? = null
-    private var incoming: Map<String, String>? = null
+    private var incoming: List<Map<String, String>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         store = Store(this)
@@ -60,6 +60,7 @@ class MainActivity : FlutterActivity() {
                     pickResult?.success(null)
                     pickResult = result
                     val i = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                     @Suppress("DEPRECATION") startActivityForResult(i, REQ_PICK)
                 }
                 "takeIncoming" -> result.success(incoming.also { incoming = null })
@@ -150,25 +151,28 @@ class MainActivity : FlutterActivity() {
             REQ_PICK -> {
                 val r = pickResult ?: return
                 pickResult = null
-                val uri = data?.data
-                if (resultCode != RESULT_OK || uri == null) {
+                val uris = data?.let { urisOf(it) }.orEmpty()
+                if (resultCode != RESULT_OK || uris.isEmpty()) {
                     r.success(null)
                     return
                 }
-                background(r) { readUri(uri) }
+                background(r) { readAll(uris) }
             }
         }
     }
 
     /** A profile opened or shared from another app: kept until Dart asks with `takeIncoming`. */
     private fun readIncoming(i: Intent?) {
-        val uri: Uri = when (i?.action) {
-            Intent.ACTION_VIEW -> i.data
-            Intent.ACTION_SEND -> @Suppress("DEPRECATION") (i.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri)
-            else -> null
-        } ?: return
+        val uris: List<Uri> = when (i?.action) {
+            Intent.ACTION_VIEW -> listOfNotNull(i.data)
+            Intent.ACTION_SEND -> listOfNotNull(@Suppress("DEPRECATION") (i.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri))
+            Intent.ACTION_SEND_MULTIPLE ->
+                @Suppress("DEPRECATION") i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+            else -> emptyList()
+        }
+        if (uris.isEmpty()) return
         io.execute {
-            val r = runCatching { readUri(uri) }.getOrElse { mapOf("error" to (it.message ?: "Could not read the file.")) }
+            val r = readAll(uris)
             main.post {
                 incoming = r
                 if (::control.isInitialized) control.invokeMethod("incoming", null)
@@ -176,11 +180,29 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun readUri(uri: Uri): Map<String, String> {
+    private fun urisOf(data: Intent): List<Uri> {
+        val clip = data.clipData
+        return if (clip != null) List(clip.itemCount) { clip.getItemAt(it).uri } else listOfNotNull(data.data)
+    }
+
+    /** Every profile in the files: `[{name, content}]`, or `{name, error}` for a file that failed. */
+    private fun readAll(uris: List<Uri>): List<Map<String, String>> = uris.flatMap { uri ->
+        runCatching { readUri(uri).map { mapOf("name" to it.name, "content" to it.content) } }
+            .getOrElse { listOf(mapOf("name" to nameOf(uri), "error" to (it.message ?: "Could not read the file."))) }
+    }
+
+    private fun nameOf(uri: Uri): String {
         var name = ""
-        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) name = it.getString(0).orEmpty()
+        runCatching {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) name = it.getString(0).orEmpty()
+            }
         }
+        return name.ifBlank { uri.lastPathSegment?.substringAfterLast('/').orEmpty() }
+    }
+
+    private fun readUri(uri: Uri): List<ProfileFiles.Item> {
+        val name = nameOf(uri)
         val bytes = contentResolver.openInputStream(uri)?.use { s ->
             val buf = ByteArrayOutputStream()
             val chunk = ByteArray(16 * 1024)
@@ -188,11 +210,11 @@ class MainActivity : FlutterActivity() {
                 val n = s.read(chunk)
                 if (n < 0) break
                 buf.write(chunk, 0, n)
-                require(buf.size() <= Store.MAX_PROFILE) { "This file is too large to be an OpenVPN profile." }
+                require(buf.size() <= MAX_FILE) { "This file is too large to be a VPN profile." }
             }
             buf.toByteArray()
         } ?: throw IllegalArgumentException("Could not read the file.")
-        return mapOf("name" to name, "content" to String(bytes))
+        return ProfileFiles.read(name, bytes)
     }
 
     // ---- apps for split tunneling ----
@@ -275,5 +297,6 @@ class MainActivity : FlutterActivity() {
         private const val REQ_VPN = 41
         private const val REQ_PICK = 42
         private const val REQ_NOTE = 43
+        private const val MAX_FILE = 8 * 1024 * 1024 // zip bundles; each profile is still capped by Store
     }
 }

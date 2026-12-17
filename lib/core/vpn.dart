@@ -178,7 +178,7 @@ class AppEntry {
   final bool system;
 }
 
-/// A profile file picked or opened from another app.
+/// A profile picked or opened from another app (one of possibly many from a .zip).
 class IncomingFile {
   const IncomingFile({this.name = '', this.content = '', this.error = ''});
 
@@ -217,12 +217,16 @@ class VpnPlatform {
 
   Future<String?> lastId() => _control.invokeMethod<String>('lastId');
 
-  Future<IncomingFile?> pick() async => _file(await _control.invokeMapMethod<String, String>('pick'));
+  /// Picked files (several allowed). A `.zip` gives one entry per profile inside it.
+  Future<List<IncomingFile>> pick() async => _files(await _control.invokeListMethod<Object?>('pick'));
 
-  Future<IncomingFile?> takeIncoming() async => _file(await _control.invokeMapMethod<String, String>('takeIncoming'));
+  /// Files opened in or shared to tunnl since the last call.
+  Future<List<IncomingFile>> takeIncoming() async => _files(await _control.invokeListMethod<Object?>('takeIncoming'));
 
-  IncomingFile? _file(Map<String, String>? m) =>
-      m == null ? null : IncomingFile(name: m['name'] ?? '', content: m['content'] ?? '', error: m['error'] ?? '');
+  List<IncomingFile> _files(List<Object?>? l) => [
+        for (final m in (l ?? const []).whereType<Map<Object?, Object?>>())
+          IncomingFile(name: '${m['name'] ?? ''}', content: '${m['content'] ?? ''}', error: '${m['error'] ?? ''}'),
+      ];
 
   Future<VpnProfile> import(String name, String content) async =>
       VpnProfile.fromMap((await _control.invokeMapMethod<Object?, Object?>('import', {'name': name, 'content': content}))!);

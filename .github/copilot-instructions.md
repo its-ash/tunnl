@@ -32,7 +32,8 @@ OpenVPN client. Flutter is the UI only. The VPN is a Kotlin `VpnService` plus th
 
 ## Channels (`MainActivity.kt` ↔ `lib/core/vpn.dart`)
 
-- `com.itsash.tunnl/control`: `profiles`, `lastId`, `pick`, `takeIncoming`, `import({name, content})`,
+- `com.itsash.tunnl/control`: `profiles`, `lastId`, `pick` (multi-select), `takeIncoming` (both return
+  `[{name, content} | {name, error}]`), `import({name, content})`,
   `rename`, `delete`, `setCredentials`, `connect({id, username?, password?, response?, keyPassword?, save})`
   (asks VPN permission first; returns false if refused), `disconnect`, `settings`, `updateSettings(map)`,
   `apps`, `appIcon`, `log`, `version`, `vpnSettings`, `openUrl`. Native → Dart: `incoming` (a file
@@ -42,6 +43,14 @@ OpenVPN client. Flutter is the UI only. The VPN is a Kotlin `VpnService` plus th
   bytesOut, rateIn, rateOut}` every second while listened to.
 - Credentials typed in the UI go to the service in memory (`TunnlVpnService.Pending`), never in an Intent.
 
+## Opening files (`ProfileFiles.kt`, manifest)
+
+- "Open with" / "Share" filters: VIEW by MIME (`application/x-openvpn-profile`, `ovpn`, `octet-stream`,
+  `text/plain`, `zip`, ...) and by path (`.ovpn .conf .zip .tblk .vpn`, a few case variants); SEND and SEND_MULTIPLE.
+- `.zip` bundles: every `.ovpn` / `.conf` inside becomes a profile; referenced files (`ca`, `cert`, `key`,
+  `tls-auth` (+ `key-direction`), `tls-crypt(-v2)`, `pkcs12` (base64), `extra-certs`, `dh`, ...) are inlined.
+- `Store.import` rejects profiles that still name external files (`ProfileFiles.missingFiles`) with a hint to open the zip.
+
 ## Storage (`Store.kt`)
 
 SharedPreferences `tunnl`: `profiles` (JSON list), `last`, `mode`, `apps`, `allowLan`, `proto`,
@@ -50,7 +59,7 @@ SharedPreferences `tunnl`: `profiles` (JSON list), `last`, `mode`, `apps`, `allo
 
 ## Code layout
 
-- Kotlin: `Engine.kt`, `TunnlVpnService.kt`, `Store.kt`, `VpnState.kt`, `TunnlTile.kt`, `MainActivity.kt`.
+- Kotlin: `Engine.kt`, `TunnlVpnService.kt`, `Store.kt`, `ProfileFiles.kt`, `VpnState.kt`, `TunnlTile.kt`, `MainActivity.kt`.
 - Dart: `lib/core/` (models + channel, `VpnController`, `formatRate`), `lib/screens/` (home with the
   power button, profiles and traffic row; apps = split tunneling; settings ends with
   `UiAppearanceSection`, `UiUpdateSection(storeId: 'tunnl')`, `UiDeveloperSection`; log),

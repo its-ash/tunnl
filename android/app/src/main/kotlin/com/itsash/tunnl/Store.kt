@@ -100,6 +100,10 @@ class Store(context: Context) {
     fun import(raw: String, fallbackName: String): Profile {
         require(raw.length <= MAX_PROFILE) { "This file is too large to be an OpenVPN profile." }
         val text = raw.removePrefix("\uFEFF").replace("\r\n", "\n")
+        val missing = ProfileFiles.missingFiles(text)
+        require(missing.isEmpty()) {
+            "This profile needs other files: ${missing.joinToString(", ")}. Open the .zip from your VPN provider (it has the profile and these files), or a profile with the certificates inside it."
+        }
         val e = Engine.eval(text)
         if (e["error"] == "1") throw IllegalArgumentException(e["message"].orEmpty().ifBlank { "This is not a valid OpenVPN profile." })
         if (e["externalPki"] == "1") throw IllegalArgumentException("This profile has no client certificate and key inside it. Export it again with the certificate and key inline.")

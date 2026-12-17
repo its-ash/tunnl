@@ -30,7 +30,7 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Open .ovpn files from file managers, mail and chat apps. -->
+            <!-- "Open with tunnl" for VPN profiles: by type (file managers, mail, chat, browsers) ... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -39,23 +39,125 @@
                 <data android:scheme="file"/>
                 <data android:mimeType="application/x-openvpn-profile"/>
                 <data android:mimeType="application/ovpn"/>
+                <data android:mimeType="application/x-ovpn"/>
+                <data android:mimeType="application/vnd.openvpn"/>
+                <data android:mimeType="application/x-openvpn"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="text/plain"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+            </intent-filter>
+            <!-- ... and by file name (.ovpn, .conf, .zip bundles, .tblk, .vpn) when the type is unknown. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:host="*"/>
+                <data android:mimeType="*/*"/>
+                <data android:pathPattern=".*\\.ovpn"/>
+                <data android:pathPattern=".*\\..*\\.ovpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\.ovpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ovpn"/>
+                <data android:pathPattern=".*\\.OVPN"/>
+                <data android:pathPattern=".*\\..*\\.OVPN"/>
+                <data android:pathPattern=".*\\..*\\..*\\.OVPN"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.OVPN"/>
+                <data android:pathPattern=".*\\.Ovpn"/>
+                <data android:pathPattern=".*\\..*\\.Ovpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\.Ovpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Ovpn"/>
+                <data android:pathPattern=".*\\.conf"/>
+                <data android:pathPattern=".*\\..*\\.conf"/>
+                <data android:pathPattern=".*\\..*\\..*\\.conf"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.conf"/>
+                <data android:pathPattern=".*\\.CONF"/>
+                <data android:pathPattern=".*\\..*\\.CONF"/>
+                <data android:pathPattern=".*\\..*\\..*\\.CONF"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.CONF"/>
+                <data android:pathPattern=".*\\.zip"/>
+                <data android:pathPattern=".*\\..*\\.zip"/>
+                <data android:pathPattern=".*\\..*\\..*\\.zip"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.zip"/>
+                <data android:pathPattern=".*\\.ZIP"/>
+                <data android:pathPattern=".*\\..*\\.ZIP"/>
+                <data android:pathPattern=".*\\..*\\..*\\.ZIP"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ZIP"/>
+                <data android:pathPattern=".*\\.tblk"/>
+                <data android:pathPattern=".*\\..*\\.tblk"/>
+                <data android:pathPattern=".*\\..*\\..*\\.tblk"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.tblk"/>
+                <data android:pathPattern=".*\\.vpn"/>
+                <data android:pathPattern=".*\\..*\\.vpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\.vpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.vpn"/>
+                <data android:pathPattern=".*\\.VPN"/>
+                <data android:pathPattern=".*\\..*\\.VPN"/>
+                <data android:pathPattern=".*\\..*\\..*\\.VPN"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.VPN"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="file"/>
                 <data android:scheme="content"/>
-                <data android:mimeType="*/*"/>
                 <data android:host="*"/>
                 <data android:pathPattern=".*\\.ovpn"/>
                 <data android:pathPattern=".*\\..*\\.ovpn"/>
                 <data android:pathPattern=".*\\..*\\..*\\.ovpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ovpn"/>
+                <data android:pathPattern=".*\\.OVPN"/>
+                <data android:pathPattern=".*\\..*\\.OVPN"/>
+                <data android:pathPattern=".*\\..*\\..*\\.OVPN"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.OVPN"/>
+                <data android:pathPattern=".*\\.Ovpn"/>
+                <data android:pathPattern=".*\\..*\\.Ovpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\.Ovpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.Ovpn"/>
+                <data android:pathPattern=".*\\.conf"/>
+                <data android:pathPattern=".*\\..*\\.conf"/>
+                <data android:pathPattern=".*\\..*\\..*\\.conf"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.conf"/>
+                <data android:pathPattern=".*\\.CONF"/>
+                <data android:pathPattern=".*\\..*\\.CONF"/>
+                <data android:pathPattern=".*\\..*\\..*\\.CONF"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.CONF"/>
+                <data android:pathPattern=".*\\.zip"/>
+                <data android:pathPattern=".*\\..*\\.zip"/>
+                <data android:pathPattern=".*\\..*\\..*\\.zip"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.zip"/>
+                <data android:pathPattern=".*\\.ZIP"/>
+                <data android:pathPattern=".*\\..*\\.ZIP"/>
+                <data android:pathPattern=".*\\..*\\..*\\.ZIP"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ZIP"/>
+                <data android:pathPattern=".*\\.tblk"/>
+                <data android:pathPattern=".*\\..*\\.tblk"/>
+                <data android:pathPattern=".*\\..*\\..*\\.tblk"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.tblk"/>
+                <data android:pathPattern=".*\\.vpn"/>
+                <data android:pathPattern=".*\\..*\\.vpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\.vpn"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.vpn"/>
+                <data android:pathPattern=".*\\.VPN"/>
+                <data android:pathPattern=".*\\..*\\.VPN"/>
+                <data android:pathPattern=".*\\..*\\..*\\.VPN"/>
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.VPN"/>
             </intent-filter>
+            <!-- "Share to tunnl", one or many files. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="application/x-openvpn-profile"/>
+                <data android:mimeType="application/ovpn"/>
+                <data android:mimeType="application/x-ovpn"/>
+                <data android:mimeType="application/vnd.openvpn"/>
+                <data android:mimeType="application/x-openvpn"/>
                 <data android:mimeType="application/octet-stream"/>
                 <data android:mimeType="text/plain"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
             </intent-filter>
         </activity>
         <meta-data
