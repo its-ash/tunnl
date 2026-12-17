@@ -26,19 +26,19 @@ class VpnProfile {
   });
 
   factory VpnProfile.fromMap(Map<Object?, Object?> m) => VpnProfile(
-        id: m['id'] as String,
-        name: m['name'] as String? ?? '',
-        server: m['server'] as String? ?? '',
-        port: m['port'] as String? ?? '',
-        proto: m['proto'] as String? ?? '',
-        autologin: m['autologin'] as bool? ?? true,
-        userlocked: m['userlocked'] as String? ?? '',
-        staticChallenge: m['staticChallenge'] as String? ?? '',
-        staticEcho: m['staticEcho'] as bool? ?? false,
-        keyPassword: m['keyPassword'] as bool? ?? false,
-        username: m['username'] as String? ?? '',
-        savedPassword: m['savedPassword'] as bool? ?? false,
-      );
+    id: m['id'] as String,
+    name: m['name'] as String? ?? '',
+    server: m['server'] as String? ?? '',
+    port: m['port'] as String? ?? '',
+    proto: m['proto'] as String? ?? '',
+    autologin: m['autologin'] as bool? ?? true,
+    userlocked: m['userlocked'] as String? ?? '',
+    staticChallenge: m['staticChallenge'] as String? ?? '',
+    staticEcho: m['staticEcho'] as bool? ?? false,
+    keyPassword: m['keyPassword'] as bool? ?? false,
+    username: m['username'] as String? ?? '',
+    savedPassword: m['savedPassword'] as bool? ?? false,
+  );
 
   final String id;
   final String name;
@@ -129,11 +129,11 @@ class VpnStats {
   const VpnStats({this.bytesIn = 0, this.bytesOut = 0, this.rateIn = 0, this.rateOut = 0});
 
   factory VpnStats.fromMap(Map<Object?, Object?> m) => VpnStats(
-        bytesIn: (m['bytesIn'] as num?)?.toInt() ?? 0,
-        bytesOut: (m['bytesOut'] as num?)?.toInt() ?? 0,
-        rateIn: (m['rateIn'] as num?)?.toInt() ?? 0,
-        rateOut: (m['rateOut'] as num?)?.toInt() ?? 0,
-      );
+    bytesIn: (m['bytesIn'] as num?)?.toInt() ?? 0,
+    bytesOut: (m['bytesOut'] as num?)?.toInt() ?? 0,
+    rateIn: (m['rateIn'] as num?)?.toInt() ?? 0,
+    rateOut: (m['rateOut'] as num?)?.toInt() ?? 0,
+  );
 
   final int bytesIn;
   final int bytesOut;
@@ -144,15 +144,21 @@ class VpnStats {
 }
 
 class VpnSettings {
-  const VpnSettings({this.mode = RouteMode.all, this.apps = const {}, this.allowLan = false, this.proto = '', this.legacy = false});
+  const VpnSettings({
+    this.mode = RouteMode.all,
+    this.apps = const {},
+    this.allowLan = false,
+    this.proto = '',
+    this.legacy = false,
+  });
 
   factory VpnSettings.fromMap(Map<Object?, Object?> m) => VpnSettings(
-        mode: _byName(RouteMode.values, m['mode'], RouteMode.all),
-        apps: {...(m['apps'] as List<Object?>? ?? const []).whereType<String>()},
-        allowLan: m['allowLan'] as bool? ?? false,
-        proto: m['proto'] as String? ?? '',
-        legacy: m['legacy'] as bool? ?? false,
-      );
+    mode: _byName(RouteMode.values, m['mode'], RouteMode.all),
+    apps: {...(m['apps'] as List<Object?>? ?? const []).whereType<String>()},
+    allowLan: m['allowLan'] as bool? ?? false,
+    proto: m['proto'] as String? ?? '',
+    legacy: m['legacy'] as bool? ?? false,
+  );
 
   final RouteMode mode;
   final Set<String> apps;
@@ -170,8 +176,11 @@ class VpnSettings {
 class AppEntry {
   const AppEntry({required this.package, required this.label, this.system = false});
 
-  factory AppEntry.fromMap(Map<Object?, Object?> m) =>
-      AppEntry(package: m['package'] as String, label: m['label'] as String? ?? '', system: m['system'] as bool? ?? false);
+  factory AppEntry.fromMap(Map<Object?, Object?> m) => AppEntry(
+    package: m['package'] as String,
+    label: m['label'] as String? ?? '',
+    system: m['system'] as bool? ?? false,
+  );
 
   final String package;
   final String label;
@@ -212,8 +221,9 @@ class VpnPlatform {
     });
   }
 
-  Future<List<VpnProfile>> profiles() async =>
-      [for (final m in await _control.invokeListMethod<Map<Object?, Object?>>('profiles') ?? []) VpnProfile.fromMap(m)];
+  Future<List<VpnProfile>> profiles() async => [
+    for (final m in await _control.invokeListMethod<Map<Object?, Object?>>('profiles') ?? []) VpnProfile.fromMap(m),
+  ];
 
   Future<String?> lastId() => _control.invokeMethod<String>('lastId');
 
@@ -224,12 +234,13 @@ class VpnPlatform {
   Future<List<IncomingFile>> takeIncoming() async => _files(await _control.invokeListMethod<Object?>('takeIncoming'));
 
   List<IncomingFile> _files(List<Object?>? l) => [
-        for (final m in (l ?? const []).whereType<Map<Object?, Object?>>())
-          IncomingFile(name: '${m['name'] ?? ''}', content: '${m['content'] ?? ''}', error: '${m['error'] ?? ''}'),
-      ];
+    for (final m in (l ?? const []).whereType<Map<Object?, Object?>>())
+      IncomingFile(name: '${m['name'] ?? ''}', content: '${m['content'] ?? ''}', error: '${m['error'] ?? ''}'),
+  ];
 
-  Future<VpnProfile> import(String name, String content) async =>
-      VpnProfile.fromMap((await _control.invokeMapMethod<Object?, Object?>('import', {'name': name, 'content': content}))!);
+  Future<VpnProfile> import(String name, String content) async => VpnProfile.fromMap(
+    (await _control.invokeMapMethod<Object?, Object?>('import', {'name': name, 'content': content}))!,
+  );
 
   Future<void> rename(String id, String name) => _control.invokeMethod('rename', {'id': id, 'name': name});
 
@@ -259,17 +270,24 @@ class VpnPlatform {
 
   Future<void> disconnect() => _control.invokeMethod('disconnect');
 
-  Future<VpnSettings> settings() async => VpnSettings.fromMap((await _control.invokeMapMethod<Object?, Object?>('settings'))!);
+  Future<VpnSettings> settings() async =>
+      VpnSettings.fromMap((await _control.invokeMapMethod<Object?, Object?>('settings'))!);
 
   Future<VpnSettings> updateSettings(Map<String, Object?> changes) async =>
       VpnSettings.fromMap((await _control.invokeMapMethod<Object?, Object?>('updateSettings', changes))!);
 
-  Future<List<AppEntry>> apps() async =>
-      [for (final m in await _control.invokeListMethod<Map<Object?, Object?>>('apps') ?? []) AppEntry.fromMap(m)];
+  Future<List<AppEntry>> apps() async => [
+    for (final m in await _control.invokeListMethod<Map<Object?, Object?>>('apps') ?? []) AppEntry.fromMap(m),
+  ];
 
   Future<Uint8List?> appIcon(String package) => _control.invokeMethod<Uint8List>('appIcon', {'package': package});
 
   Future<List<String>> log() async => await _control.invokeListMethod<String>('log') ?? [];
+
+  /// Stack trace of the last crash, if tunnl crashed since it was cleared.
+  Future<String?> lastCrash() => _control.invokeMethod<String>('lastCrash');
+
+  Future<void> clearCrash() => _control.invokeMethod('clearCrash');
 
   Future<String> version() async => await _control.invokeMethod<String>('version') ?? '';
 

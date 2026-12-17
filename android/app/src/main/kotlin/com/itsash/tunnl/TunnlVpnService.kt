@@ -43,6 +43,7 @@ class TunnlVpnService : VpnService(), Engine.Host {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         store = Store(this)
         createChannel()
     }
@@ -109,7 +110,7 @@ class TunnlVpnService : VpnService(), Engine.Host {
         VpnState.update {
             VpnState.Snapshot(phase = VpnState.Phase.CONNECTING, profileId = id, profileName = p.name, detail = "Starting")
         }
-        TileService.requestListeningState(this, ComponentName(this, TunnlTile::class.java))
+        refreshTile()
 
         val opts = options(p, once, cookie) ?: return
         val e = Engine(this)
@@ -204,7 +205,7 @@ class TunnlVpnService : VpnService(), Engine.Host {
         }
         stopForeground(STOP_FOREGROUND_REMOVE)
         if (VpnState.current.phase == VpnState.Phase.ERROR && !userStop) notifyError(p.name, VpnState.current)
-        TileService.requestListeningState(this, ComponentName(this, TunnlTile::class.java))
+        refreshTile()
         stopSelf()
     }
 
@@ -229,6 +230,7 @@ class TunnlVpnService : VpnService(), Engine.Host {
     // ---- Engine.Host ----
 
     override fun establish(config: String): Int {
+        if (userStop) return -1
         val p = profile ?: return -1
         val s = store.settings()
         val b = Builder()
@@ -302,6 +304,8 @@ class TunnlVpnService : VpnService(), Engine.Host {
 
     override fun onEvent(name: String, info: String, error: Boolean, fatal: Boolean) {
         VpnState.log("event $name${if (info.isNotEmpty()) " $info" else ""}")
+        // A stop sent before the core was ready is dropped by it: repeat it.
+        if (userStop) engine?.stop()
         when (name) {
             "CONNECTED" -> {
                 val i = engine?.info() ?: emptyMap()
@@ -435,8 +439,13 @@ class TunnlVpnService : VpnService(), Engine.Host {
             .setCategory(Notification.CATEGORY_SERVICE)
             .addAction(Notification.Action.Builder(null, getString(R.string.disconnect), stop).build())
             .build()
-        if (Build.VERSION.SDK_INT >= 34) startForeground(NOTE_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
-        else startForeground(NOTE_ID, n)
+        // The type must match android:foregroundServiceType in the manifest (specialUse), or Android 14+ throws.
+        try {
+            if (Build.VERSION.SDK_INT >= 34) startForeground(NOTE_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            else startForeground(NOTE_ID, n)
+        } catch (e: Exception) {
+            VpnState.log("notification: ${e.message}")
+        }
     }
 
     private fun notifyError(name: String, s: VpnState.Snapshot) {
@@ -474,6 +483,10 @@ class TunnlVpnService : VpnService(), Engine.Host {
     }
 
     // ---- helpers ----
+
+    private fun refreshTile() {
+        runCatching { TileService.requestListeningState(this, ComponentName(this, TunnlTile::class.java)) }
+    }
 
     private fun installed(pkg: String) = runCatching { packageManager.getApplicationInfo(pkg, 0); true }.getOrDefault(false)
 

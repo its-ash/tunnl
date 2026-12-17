@@ -18,6 +18,7 @@ class LogScreen extends StatefulWidget {
 
 class _LogScreenState extends State<LogScreen> {
   List<String> _lines = const [];
+  String? _crash;
   Timer? _timer;
   final _scroll = ScrollController();
 
@@ -25,6 +26,9 @@ class _LogScreenState extends State<LogScreen> {
   void initState() {
     super.initState();
     _load();
+    widget.vpn.platform.lastCrash().then((c) {
+      if (mounted) setState(() => _crash = c);
+    });
     _timer = Timer.periodic(const Duration(seconds: 2), (_) => _load());
   }
 
@@ -57,33 +61,55 @@ class _LogScreenState extends State<LogScreen> {
           UiIconButton(
             Icons.copy_rounded,
             tooltip: 'Copy log',
-            onPressed: _lines.isEmpty
+            onPressed: _lines.isEmpty && _crash == null
                 ? null
                 : () {
-                    Clipboard.setData(ClipboardData(text: _lines.join('\n')));
+                    Clipboard.setData(ClipboardData(text: [?_crash, ..._lines].join('\n')));
                     UiToast.show(context, 'Log copied.');
                   },
           ),
         ],
       ),
       padding: EdgeInsets.zero,
-      body: _lines.isEmpty
-          ? const UiEmptyState(
-              title: 'No log yet',
-              message: 'Connect to see what happens. The log stays in memory only.',
-              icon: Icons.receipt_long_rounded,
-            )
-          : SelectionArea(
-              child: ListView.builder(
-                controller: _scroll,
-                padding: const EdgeInsets.all(UiSpace.lg),
-                itemCount: _lines.length,
-                itemBuilder: (context, i) => Padding(
-                  padding: const EdgeInsets.only(bottom: UiSpace.xxs),
-                  child: Text(_lines[i], style: mono),
-                ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_crash != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(UiSpace.lg, UiSpace.lg, UiSpace.lg, 0),
+              child: UiAlert(
+                _crash!.split('\n').take(6).join('\n'),
+                title: 'tunnl crashed last time',
+                status: UiStatus.danger,
+                onClose: () {
+                  widget.vpn.platform.clearCrash();
+                  setState(() => _crash = null);
+                },
               ),
             ),
+          Expanded(child: _body(mono)),
+        ],
+      ),
     );
+  }
+
+  Widget _body(TextStyle mono) {
+    return _lines.isEmpty
+        ? const UiEmptyState(
+            title: 'No log yet',
+            message: 'Connect to see what happens. The log stays in memory only.',
+            icon: Icons.receipt_long_rounded,
+          )
+        : SelectionArea(
+            child: ListView.builder(
+              controller: _scroll,
+              padding: const EdgeInsets.all(UiSpace.lg),
+              itemCount: _lines.length,
+              itemBuilder: (context, i) => Padding(
+                padding: const EdgeInsets.only(bottom: UiSpace.xxs),
+                child: Text(_lines[i], style: mono),
+              ),
+            ),
+          );
   }
 }

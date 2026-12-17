@@ -32,6 +32,7 @@ class MainActivity : FlutterActivity() {
     private var incoming: List<Map<String, String>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        CrashLog.install(this)
         store = Store(this)
         super.onCreate(savedInstanceState)
         readIncoming(intent)
@@ -88,6 +89,8 @@ class MainActivity : FlutterActivity() {
                 "apps" -> background(result) { apps() }
                 "appIcon" -> background(result) { icon(arg("package")!!) }
                 "log" -> result.success(VpnState.logLines())
+                "lastCrash" -> result.success(CrashLog.read(this))
+                "clearCrash" -> { CrashLog.clear(this); result.success(null) }
                 "version" -> background(result) { Engine.version() }
                 "vpnSettings" -> {
                     startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
